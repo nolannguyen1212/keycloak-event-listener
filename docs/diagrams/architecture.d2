@@ -1,0 +1,50 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme-id: 200
+    pad: 48
+  }
+}
+
+direction: right
+
+classes: {
+  card: {width: 210; height: 120; label.near: bottom-center; icon.near: center-center; style: {border-radius: 12; stroke-width: 2; font-size: 16}}
+  svc: {style: {fill: "#172554"; stroke: "#60A5FA"; font-color: "#EFF6FF"}}
+  spi: {style: {fill: "#2E1065"; stroke: "#A78BFA"; font-color: "#F5F3FF"}}
+  topic: {style: {fill: "#451A03"; stroke: "#FBBF24"; font-color: "#FFFBEB"}}
+  cfg: {style: {fill: "#0F172A"; stroke: "#94A3B8"; font-color: "#F1F5F9"}}
+  tier: {style: {fill: "#14141F"; stroke: "#475569"; stroke-dash: 4; border-radius: 16; font-color: "#CBD5E1"; font-size: 18}}
+  sync: {style: {stroke: "#60A5FA"; stroke-width: 3}}
+  async: {style: {stroke: "#A78BFA"; stroke-width: 3; stroke-dash: 5}}
+  load: {style: {stroke: "#94A3B8"; stroke-width: 3}}
+}
+
+config: "Configuration" {
+  class: tier
+  filter: "events-config.json\nevent filter" {class: [card; cfg]; icon: icons/json.svg}
+  env: "KAFKA_* env vars\nrealms · producer" {class: [card; cfg]; icon: icons/env.svg}
+}
+
+keycloak: "Keycloak 26" {
+  class: tier
+  server: "Keycloak server" {class: [card; svc]; icon: icons/keycloak.svg}
+  spi: "Event listener SPI\next-event-kafka" {class: [card; spi]; icon: icons/java.svg}
+}
+
+kafka: "Kafka" {
+  class: tier
+  user: "keycloak-user-events\nkey: user id" {class: [card; topic]; icon: icons/apachekafka.svg}
+  admin: "keycloak-admin-events\nkey: realm id" {class: [card; topic]; icon: icons/apachekafka.svg}
+}
+
+consumers: "Consumers" {
+  class: tier
+  svc: "Downstream services" {class: [card; cfg]; icon.near: center-center; height: 90}
+}
+
+config -> keycloak.spi {class: load}
+keycloak.server -> keycloak.spi {class: sync}
+keycloak.spi -> kafka.user {class: async}
+keycloak.spi -> kafka.admin {class: async}
+kafka -> consumers {class: async}
